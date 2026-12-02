@@ -1,0 +1,51 @@
+name: stp_hospital
+
+services:
+  db:
+    image: postgres:16
+    container_name: my-postgres
+    environment:
+      POSTGRES_DB: hospital
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - hospital_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hospital"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    ports:
+      - "5432:5432"
+    networks:
+      - hospital_net
+
+  app:
+    build: .
+    container_name: stp_hospital_app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: my-postgres
+      DB_PORT: 5432
+      DB_NAME: hospital
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DISPLAY: ${DISPLAY}
+      QT_QPA_PLATFORM: xcb
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    networks:
+      - hospital_net
+    stdin_open: true
+    tty: true
+
+networks:
+  hospital_net:
+    external: true
+
+volumes:
+  hospital_pgdata:
