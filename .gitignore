@@ -1,0 +1,7 @@
+build/
+.env
+*.o
+*.obj
+*.swp
+.DS_Store
+compile_commands.json
