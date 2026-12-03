@@ -23,6 +23,9 @@ add_library(hospital_core STATIC
     src/repository/postgres/PgDoctorRepository.cpp
     src/repository/postgres/PgMapping.cpp
     src/repository/postgres/PgPatientRepository.cpp
+    src/service/AppointmentService.cpp
+    src/service/DoctorService.cpp
+    src/service/PatientService.cpp
 )
 
 target_include_directories(hospital_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
