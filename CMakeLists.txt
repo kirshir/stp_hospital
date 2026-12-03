@@ -32,6 +32,11 @@ target_include_directories(hospital_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(hospital_core PUBLIC PkgConfig::PQXX)
 target_compile_options(hospital_core PRIVATE -Wall -Wextra -Wpedantic)
 
-add_executable(stp_hospital src/main.cpp)
+add_executable(stp_hospital
+    src/main.cpp
+    src/ui/MainWindow.cpp
+    src/ui/ProfileDialog.cpp
+    src/ui/RegisterDialog.cpp
+)
 target_link_libraries(stp_hospital PRIVATE hospital_core Qt5::Widgets)
 target_compile_options(stp_hospital PRIVATE -Wall -Wextra -Wpedantic)

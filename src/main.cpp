@@ -1,23 +1,33 @@
-#include <iostream>
-
 #include <QApplication>
-#include <QLabel>
 #include <QMessageBox>
 
 #include "config/Config.h"
+#include "repository/postgres/PgAppointmentRepository.h"
 #include "repository/postgres/PgDatabase.h"
+#include "repository/postgres/PgDoctorRepository.h"
+#include "repository/postgres/PgPatientRepository.h"
+#include "service/AppointmentService.h"
+#include "service/DoctorService.h"
+#include "service/PatientService.h"
+#include "ui/MainWindow.h"
 
 int main(int argc, char* argv[]) {
     QApplication application(argc, argv);
+    application.setApplicationName("Поликлиника");
 
     try {
         const Config config = Config::load();
         PgDatabase database(config);
-        std::cout << "Подключение к базе данных установлено" << std::endl;
+        PgPatientRepository patientRepository(database);
+        PgDoctorRepository doctorRepository(database);
+        PgAppointmentRepository appointmentRepository(database);
 
-        QLabel window("Поликлиника: подключение к базе данных установлено");
-        window.resize(520, 120);
-        window.setAlignment(Qt::AlignCenter);
+        PatientService patientService(patientRepository);
+        DoctorService doctorService(doctorRepository);
+        AppointmentService appointmentService(
+            patientRepository, doctorRepository, appointmentRepository);
+
+        MainWindow window(patientService, doctorService, appointmentService);
         window.show();
 
         return application.exec();
